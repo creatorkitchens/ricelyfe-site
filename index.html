@@ -242,6 +242,8 @@
   .ny .fw { display: block; }
   .ny .nye { display: block; }
   .ny .fly { display: none; }
+  /* holiday box tag comes down once it's 2027 (midnight Jan 1, Pacific) */
+  .y2027 .tag-wrap { display: none; }
 
   @media (max-width: 760px) {
     .nav .brand .mark { height: 42px; }
@@ -514,7 +516,7 @@
   var xmasEnd = new Date('2026-12-26T00:00:00-08:00').getTime();
   var preview = new URLSearchParams(location.search).get('preview'); // ?preview=newyear or ?preview=christmas
   function isNewYear() {
-    if (preview === 'newyear') return true;
+    if (preview === 'newyear' || preview === '2027') return true;
     if (preview === 'christmas') return false;
     return Date.now() >= xmasEnd;
   }
@@ -574,6 +576,11 @@
       requestAnimationFrame(frame);
     })(last);
   }
+  // from midnight Jan 1 2027 Pacific (or ?preview=2027) the holiday box tag is hidden
+  var newYearStart = new Date('2027-01-01T00:00:00-08:00').getTime();
+  function applyYear() { root.classList.toggle('y2027', preview === '2027' || (preview !== 'newyear' && preview !== 'christmas' && Date.now() >= newYearStart)); }
+  applyYear();
+  setInterval(applyYear, 1000);
   applyPhase();
   setInterval(applyPhase, 1000);
 
