@@ -183,6 +183,19 @@
     background: radial-gradient(ellipse 70% 78% at 50% 100%, rgba(212, 184, 74, 0.62), rgba(196, 160, 40, 0.18) 55%, rgba(196, 160, 40, 0) 78%);
   }
   .scene svg.city { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  /* video footage replaces the drawn skyline */
+  .scene svg.city { display: none; }
+  .scene::before { display: none; }
+  /* clear night-blue sky behind the footage, instead of the olive haze */
+  .sky { background: linear-gradient(to bottom, #070b18 0%, #0b1328 40%, #101c38 70%, #14223f 100%); }
+  .scene .fog { display: none; }
+  .hole { background: #0b1328; }
+  .scene .city-video {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: 50% 58%;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 40%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 40%);
+  }
 
   .fog { position: absolute; left: 0; width: 200%; pointer-events: none; animation: drift 150s linear infinite;
     background: radial-gradient(ellipse 18% 50% at 25% 50%, rgba(245, 240, 227, 0.16), transparent 70%),
@@ -304,6 +317,9 @@
   <canvas class="fw" id="fw" aria-hidden="true"></canvas>
 
   <div class="scene" aria-hidden="true">
+    <video class="city-video" autoplay muted loop playsinline preload="metadata" poster="media/holiday-video-poster.jpg" tabindex="-1">
+      <source src="media/holiday-video.mp4" type="video/mp4">
+    </video>
     <svg class="city" viewBox="0 0 1600 520" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="bodyG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#20251a"/><stop offset="1" stop-color="#454c33"/></linearGradient>
@@ -425,6 +441,8 @@
 (function () {
   var NS = 'http://www.w3.org/2000/svg';
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('still');
+  var cityVideo = document.querySelector('.city-video');
+  if (cityVideo && document.documentElement.classList.contains('still')) { cityVideo.removeAttribute('autoplay'); cityVideo.pause(); }
 
   function el(name, attrs, parent) {
     var n = document.createElementNS(NS, name);
